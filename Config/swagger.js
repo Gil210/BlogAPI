@@ -10,8 +10,8 @@ const options = {
     },
     servers: [
       {
-        url:`https://blog-api-41w6.onrender.com/`,
-        description: `Main Server`,
+        url:'https://blog-api-41w6.onrender.com',
+        description: 'Main Server',
       },
       {
         url: 'http://localhost:2500',
