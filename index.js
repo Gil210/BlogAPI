@@ -8,11 +8,15 @@ const postRoutes = require('./Routes/postRoutes');
 const authRoutes = require('./Routes/authRoutes');
 
 const app = express();
-const port = process.env.PORT || 2500;
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Ensure database connection is initialized
+connectDB().catch((err) => {
+  console.error('MongoDB connection error:', err.message);
+});
 
 // Homepage route
 app.get('/', (req, res) => {
@@ -28,13 +32,12 @@ app.use('/api/auth', authRoutes);
 // Swagger Documentation Route
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-// Connect to MongoDB & Start Server
-connectDB()
-  .then(() => {
-    app.listen(port, () => {
-      console.log(`Blog API is running on http://localhost:${port}`);
-    });
-  })
-  .catch((err) => {
-    console.error('MongoDB connection error:', err.message);
+// Start HTTP server only outside Vercel serverless
+if (process.env.VERCEL !== '1') {
+  const PORT = process.env.PORT || 2500;
+  app.listen(PORT, () => {
+    console.log(`Blog API is running on http://localhost:${PORT}`);
   });
+}
+
+module.exports = app;
