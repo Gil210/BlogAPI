@@ -11,8 +11,8 @@ const options = {
     servers: [
       {
         url:`https://blog-api-41w6.onrender.com/`,
-        description: `Main Server`
-      }
+        description: `Main Server`,
+      },
       {
         url: 'http://localhost:2500',
         description: 'Local development server',
