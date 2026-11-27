@@ -10,6 +10,11 @@ const options = {
     },
     servers: [
       {
+        url: `https://blog-api-seven-zeta.vercel.app/`,
+        description: `Current server`
+      }
+
+      {
         url: 'http://localhost:2500',
         description: 'Local development server',
       },
