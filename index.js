@@ -12,7 +12,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Ensure database connection is initialized
+// Connect to MongoDB
 connectDB().catch((err) => {
   console.error('MongoDB connection error:', err.message);
 });
@@ -34,7 +34,7 @@ app.get('/api-docs.json', (req, res) => {
   res.send(swaggerSpec);
 });
 
-// Render Swagger UI HTML via CDN assets
+// Render Swagger UI HTML
 app.get('/api-docs', (req, res) => {
   res.send(`
     <!DOCTYPE html>
@@ -66,12 +66,9 @@ app.get('/api-docs', (req, res) => {
   `);
 });
 
-// Start HTTP server only outside Vercel serverless
-if (process.env.VERCEL !== '1') {
-  const PORT = process.env.PORT || 2500;
-  app.listen(PORT, () => {
-    console.log(`Blog API is running on http://localhost:${PORT}`);
-  });
-}
+const PORT = process.env.PORT || 2500;
+app.listen(PORT, () => {
+  console.log(`Blog API is running on http://localhost:${PORT}`);
+});
 
 module.exports = app;
