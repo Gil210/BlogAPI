@@ -5,6 +5,8 @@ const Post = require('../Model/Post');
 const Comment = require('../Model/Comment');
 const cloudinary = require('../Config/cloudinary');
 
+const ALLOWED_EMAIL_REGEX = /^[^\s@]+@(?:example\.com|gmail\.com|yahoo\.com)$/i;
+
 const signToken = (user) => {
   return jwt.sign(
     { id: user._id, role: user.role },
@@ -22,7 +24,14 @@ const register = async (req, res) => {
       return res.status(400).json({ message: 'Name, email, and password are required' });
     }
 
-    const existingUser = await User.findOne({ email: email.toLowerCase().trim() });
+    if (typeof email !== 'string' || !ALLOWED_EMAIL_REGEX.test(email.trim())) {
+      return res.status(400).json({
+        message: 'Email must end with @example.com, @gmail.com, or @yahoo.com',
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
       return res.status(409).json({ message: 'Email is already registered' });
     }
@@ -44,7 +53,7 @@ const register = async (req, res) => {
 
     const user = await User.create({
       name,
-      email,
+      email: normalizedEmail,
       password,
       role: assignedRole,
     });
@@ -134,10 +143,9 @@ const updateProfile = async (req, res) => {
       }
 
       const normalizedEmail = email.trim().toLowerCase();
-      const emailRegex = /^[^\s@]+@(?:example\.com|gmail\.com)$/;
-      if (!emailRegex.test(normalizedEmail)) {
+      if (!ALLOWED_EMAIL_REGEX.test(normalizedEmail)) {
         return res.status(400).json({
-          message: 'Email must end with @example.com or @gmail.com',
+          message: 'Email must end with @example.com, @gmail.com, or @yahoo.com',
         });
       }
       updates.email = normalizedEmail;

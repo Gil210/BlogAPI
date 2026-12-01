@@ -30,6 +30,7 @@ const { protect } = require('../Middleware/authMiddleware');
  *               email:
  *                 type: string
  *                 format: email
+ *                 description: Must end with @example.com, @gmail.com, or @yahoo.com
  *                 example: ada@example.com
  *               password:
  *                 type: string
@@ -47,7 +48,7 @@ const { protect } = require('../Middleware/authMiddleware');
  *       201:
  *         description: Account created with JWT token
  *       400:
- *         description: Validation error, duplicate email, or invalid authorInviteCode (for author role only)
+ *         description: Validation error, unsupported email domain, or invalid authorInviteCode (for author role only)
  *       403:
  *         description: Forbidden - invalid or missing author invite code for author role only
  */
@@ -138,12 +139,13 @@ router.delete('/me', protect, deleteAccount);
  *               email:
  *                 type: string
  *                 format: email
+ *                 description: Must end with @example.com, @gmail.com, or @yahoo.com
  *                 example: ada.new@example.com
  *     responses:
  *       200:
  *         description: Profile updated successfully
  *       400:
- *         description: Invalid input or no fields provided
+ *         description: Invalid input, unsupported email domain, or no fields provided
  *       401:
  *         description: Missing or invalid JWT token
  *       409:

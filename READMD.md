@@ -10,9 +10,10 @@ A modular Node.js, Express, and MongoDB REST API powering a role-based blogging 
   - JWT authentication (`1d` token lifetime) with `protect` and `authorizeRoles` middleware.
   - Supports `user` (reader) and `author` roles.
   - Author registration gated server-side via `AUTHOR_INVITE_CODE`.
+  - Account registration only accepts email addresses ending in `@example.com`, `@gmail.com`, or `@yahoo.com`.
 - **Account & Profile Management:**
   - View authenticated user profile (`GET /api/auth/me`).
-  - Update name and/or email with uniqueness validation (`PATCH /api/auth/profile`); updated email addresses must use `@example.com` or `@gmail.com`.
+  - Update name and/or email with uniqueness validation (`PATCH /api/auth/profile`); updated email addresses must use `@example.com`, `@gmail.com`, or `@yahoo.com`.
   - Update password after verifying current credentials (`PATCH /api/auth/password`).
   - Delete account with automatic cleanup of owned posts and Cloudinary assets (`DELETE /api/auth/me`).
 - **Blog Post CRUD & Ownership Protection:**
