@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../Model/User');
 const Post = require('../Model/Post');
+const Comment = require('../Model/Comment');
 const cloudinary = require('../Config/cloudinary');
 
 const signToken = (user) => {
@@ -133,9 +134,11 @@ const updateProfile = async (req, res) => {
       }
 
       const normalizedEmail = email.trim().toLowerCase();
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const emailRegex = /^[^\s@]+@(?:example\.com|gmail\.com)$/;
       if (!emailRegex.test(normalizedEmail)) {
-        return res.status(400).json({ message: 'Valid email is required' });
+        return res.status(400).json({
+          message: 'Email must end with @example.com or @gmail.com',
+        });
       }
       updates.email = normalizedEmail;
     }
@@ -242,6 +245,13 @@ const deleteAccount = async (req, res) => {
     if (userPosts.length > 0) {
       await Post.deleteMany({ authorId: user._id });
     }
+
+    await Comment.deleteMany({
+      $or: [
+        { author: user._id },
+        { post: { $in: userPosts.map((post) => post._id) } },
+      ],
+    });
 
     await user.deleteOne();
 

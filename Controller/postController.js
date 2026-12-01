@@ -1,4 +1,5 @@
 const Post = require('../Model/Post');
+const Comment = require('../Model/Comment');
 const cloudinary = require('../Config/cloudinary');
 
 // Get all blog posts
@@ -155,6 +156,7 @@ const deletePost = async (req, res) => {
       await cloudinary.uploader.destroy(existingPost.image.publicId);
     }
 
+    await Comment.deleteMany({ post: existingPost._id });
     await existingPost.deleteOne();
 
     res.status(200).json({ message: 'Post deleted successfully', deletedPost: existingPost });

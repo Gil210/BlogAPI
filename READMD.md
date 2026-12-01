@@ -12,12 +12,16 @@ A modular Node.js, Express, and MongoDB REST API powering a role-based blogging 
   - Author registration gated server-side via `AUTHOR_INVITE_CODE`.
 - **Account & Profile Management:**
   - View authenticated user profile (`GET /api/auth/me`).
-  - Update name and/or email with uniqueness validation (`PATCH /api/auth/profile`).
+  - Update name and/or email with uniqueness validation (`PATCH /api/auth/profile`); updated email addresses must use `@example.com` or `@gmail.com`.
   - Update password after verifying current credentials (`PATCH /api/auth/password`).
   - Delete account with automatic cleanup of owned posts and Cloudinary assets (`DELETE /api/auth/me`).
 - **Blog Post CRUD & Ownership Protection:**
   - Public read access for all posts and single-post lookups.
   - Authors can create posts and edit/delete **only** posts they own (`authorId` verification).
+- **Post Comments:**
+  - Public comment retrieval for a post.
+  - JWT-authenticated comment creation with input sanitization and rate limiting.
+  - Comment authors, post authors, and admins can delete comments.
 - **Cloudinary Image Lifecycle:**
   - Multipart file uploads via Multer memory storage to Cloudinary.
   - Updating a post supports text-only edits (preserving existing images), replacing an image (destroying the old Cloudinary asset), or removing an image explicitly via `removeImage: true`.

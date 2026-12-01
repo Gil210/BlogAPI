@@ -5,6 +5,7 @@ const cors = require('cors');
 const connectDB = require('./Config/db');
 const postRoutes = require('./Routes/postRoutes');
 const authRoutes = require('./Routes/authRoutes');
+const commentRoutes = require('./Routes/commentRoutes');
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.get('/', (req, res) => {
 
 // Blog Post CRUD Routes
 app.use('/api/posts', postRoutes);
+app.use('/api/posts/:postId/comments', commentRoutes);
 
 // Authentication Routes
 app.use('/api/auth', authRoutes);
