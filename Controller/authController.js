@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken');
 const User = require('../Model/User');
 const Post = require('../Model/Post');
 const Comment = require('../Model/Comment');
-const cloudinary = require('../Config/cloudinary');
+const { destroyPostImages } = require('../Utils/postImages');
 
 const ALLOWED_EMAIL_REGEX = /^[^\s@]+@(?:example\.com|gmail\.com|yahoo\.com)$/i;
 
@@ -245,9 +245,7 @@ const deleteAccount = async (req, res) => {
     const userPosts = await Post.find({ authorId: user._id });
 
     for (const post of userPosts) {
-      if (post.image?.publicId) {
-        await cloudinary.uploader.destroy(post.image.publicId);
-      }
+      await destroyPostImages(post);
     }
 
     if (userPosts.length > 0) {

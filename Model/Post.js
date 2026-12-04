@@ -21,9 +21,18 @@ const postSchema = new mongoose.Schema(
       ref: 'User',
       required: true,
     },
-    image:{
+    image: {
       url: { type: String, default: '' },
       publicId: { type: String, default: '' },
+    },
+    images: {
+      type: [{
+        url: { type: String, default: '' },
+        publicId: { type: String, default: '' },
+      }],
+      default: function () {
+        return this.image?.publicId || this.image?.url ? [this.image] : [];
+      },
     },
   },
   { timestamps: true }

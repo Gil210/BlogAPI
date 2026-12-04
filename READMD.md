@@ -24,8 +24,8 @@ A modular Node.js, Express, and MongoDB REST API powering a role-based blogging 
   - JWT-authenticated comment creation with input sanitization and rate limiting.
   - Comment authors, post authors, and admins can delete comments.
 - **Cloudinary Image Lifecycle:**
-  - Multipart file uploads via Multer memory storage to Cloudinary.
-  - Updating a post supports text-only edits (preserving existing images), replacing an image (destroying the old Cloudinary asset), or removing an image explicitly via `removeImage: true`.
+  - Upload up to 10 images per post using repeated `images` fields in multipart form data (5MB per image); the legacy `image` field remains supported.
+  - Updating a post supports text-only edits (preserving existing images), replacing the image set (destroying old Cloudinary assets), or removing images explicitly via `removeImage: true`.
 - **Interactive API Documentation:**
   - Full OpenAPI 3.0 specification served via Swagger UI at `/api-docs`.
 

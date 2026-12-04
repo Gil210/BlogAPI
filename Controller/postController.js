@@ -1,6 +1,7 @@
 const Post = require('../Model/Post');
 const Comment = require('../Model/Comment');
 const cloudinary = require('../Config/cloudinary');
+const { destroyPostImages } = require('../Utils/postImages');
 
 // Get all blog posts
 const getPosts = async (req, res) => {
@@ -44,26 +45,40 @@ const uploadToCloudinary = (fileBuffer) => {
   });
 };
 
-// Create a new post (optional image)
+const uploadImagesToCloudinary = async (files) => {
+  const images = [];
+
+  try {
+    for (const file of files) {
+      const uploaded = await uploadToCloudinary(file.buffer);
+      images.push({
+        url: uploaded.secure_url,
+        publicId: uploaded.public_id,
+      });
+    }
+  } catch (error) {
+    await Promise.all(
+      images.map((image) => cloudinary.uploader.destroy(image.publicId))
+    );
+    throw error;
+  }
+
+  return images;
+};
+
+// Create a new post (optional images)
 const createPost = async (req, res) => {
   try {
     const { title, content, author } = req.body;
-    let imageData = { url: '', publicId: '' };
-
-    if (req.file) {
-      const uploaded = await uploadToCloudinary(req.file.buffer);
-      imageData = {
-        url: uploaded.secure_url,
-        publicId: uploaded.public_id,
-      };
-    }
+    const images = await uploadImagesToCloudinary(req.uploadedImages || []);
 
     const newPost = await Post.create({
       title,
       content,
       author: author || req.user?.name || 'Anonymous',
       authorId: req.user._id,
-      image: imageData,
+      image: images[0] || { url: '', publicId: '' },
+      images,
     });
 
     res.status(201).json(newPost);
@@ -74,7 +89,7 @@ const createPost = async (req, res) => {
     res.status(500).json({ message: 'Failed to create post', error: error.message });
   }
 };
-// Update an existing post (optional new image replaces old image, or removeImage clears it)
+// Update an existing post (uploaded images replace existing images)
 const updatePost = async (req, res) => {
   try {
     const existingPost = await Post.findById(req.params.id);
@@ -100,23 +115,16 @@ const updatePost = async (req, res) => {
     const shouldRemoveImage =
       req.body.removeImage === true || req.body.removeImage === 'true';
 
-    if (req.file) {
-      const uploaded = await uploadToCloudinary(req.file.buffer);
+    const uploadedImages = await uploadImagesToCloudinary(req.uploadedImages || []);
 
-      if (existingPost.image?.publicId) {
-        await cloudinary.uploader.destroy(existingPost.image.publicId);
-      }
-
-      updates.image = {
-        url: uploaded.secure_url,
-        publicId: uploaded.public_id,
-      };
+    if (uploadedImages.length) {
+      await destroyPostImages(existingPost);
+      updates.images = uploadedImages;
+      updates.image = uploadedImages[0];
     } else if (shouldRemoveImage) {
-      if (existingPost.image?.publicId) {
-        await cloudinary.uploader.destroy(existingPost.image.publicId);
-      }
-
+      await destroyPostImages(existingPost);
       updates.image = { url: '', publicId: '' };
+      updates.images = [];
     }
 
     const updatedPost = await Post.findByIdAndUpdate(
@@ -152,9 +160,7 @@ const deletePost = async (req, res) => {
       });
     }
 
-    if (existingPost.image?.publicId) {
-      await cloudinary.uploader.destroy(existingPost.image.publicId);
-    }
+    await destroyPostImages(existingPost);
 
     await Comment.deleteMany({ post: existingPost._id });
     await existingPost.deleteOne();

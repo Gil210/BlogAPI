@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const upload = require('../Middleware/upload');
+const uploadPostImages = require('../Middleware/upload');
 const { protect, authorizeRoles } = require('../Middleware/authMiddleware');
 const {
   getPosts,
@@ -49,7 +49,14 @@ const {
  *               image:
  *                 type: string
  *                 format: binary
- *                 description: Optional post image file
+ *                 description: Optional single-image upload (legacy field; images is preferred)
+ *               images:
+ *                 type: array
+ *                 maxItems: 10
+ *                 items:
+ *                   type: string
+ *                   format: binary
+ *                 description: Optional post images; up to 10 files
  *     responses:
  *       201:
  *         description: Post created successfully
@@ -63,7 +70,7 @@ const {
 
 router.route('/')
   .get(getPosts)
-  .post(protect, authorizeRoles('author'), upload.single('image'), createPost);
+  .post(protect, authorizeRoles('author'), uploadPostImages, createPost);
 
 /**
  * @openapi
@@ -115,6 +122,14 @@ router.route('/')
  *               image:
  *                 type: string
  *                 format: binary
+ *                 description: Optional single-image upload (legacy field; images is preferred)
+ *               images:
+ *                 type: array
+ *                 maxItems: 10
+ *                 items:
+ *                   type: string
+ *                   format: binary
+ *                 description: Upload up to 10 images, replacing all existing post images
  *     responses:
  *       200:
  *         description: Post updated
@@ -152,7 +167,7 @@ router.route('/')
  */
 router.route('/:id')
   .get(getPostById)
-  .put(protect, authorizeRoles('author'), upload.single('image'), updatePost)
+  .put(protect, authorizeRoles('author'), uploadPostImages, updatePost)
   .delete(protect, authorizeRoles('author'), deletePost);
 
 module.exports = router;

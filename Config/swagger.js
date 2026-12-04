@@ -42,6 +42,16 @@ const options = {
                 publicId: { type: 'string', example: 'blog_posts/abc123xyz' },
               },
             },
+            images: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  url: { type: 'string', example: 'https://res.cloudinary.com/.../image/upload/v1/post.jpg' },
+                  publicId: { type: 'string', example: 'blog_posts/abc123xyz' },
+                },
+              },
+            },
             createdAt: { type: 'string', format: 'date-time' },
             updatedAt: { type: 'string', format: 'date-time' },
           },
