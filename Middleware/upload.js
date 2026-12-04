@@ -20,6 +20,7 @@ const upload = multer({
 const parseImageUploads = upload.fields([
   { name: 'image', maxCount: maxImagesPerPost },
   { name: 'images', maxCount: maxImagesPerPost },
+  { name: 'coverImages', maxCount: maxImagesPerPost },
 ]);
 
 const uploadPostImages = (req, res, next) => {
@@ -34,6 +35,7 @@ const uploadPostImages = (req, res, next) => {
     const files = [
       ...(req.files?.image || []),
       ...(req.files?.images || []),
+      ...(req.files?.coverImages || []),
     ];
 
     if (files.length > maxImagesPerPost) {

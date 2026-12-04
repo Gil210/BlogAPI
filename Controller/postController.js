@@ -79,6 +79,7 @@ const createPost = async (req, res) => {
       authorId: req.user._id,
       image: images[0] || { url: '', publicId: '' },
       images,
+      coverImages: images,
     });
 
     res.status(201).json(newPost);
@@ -119,12 +120,14 @@ const updatePost = async (req, res) => {
 
     if (uploadedImages.length) {
       await destroyPostImages(existingPost);
+      updates.coverImages = uploadedImages;
       updates.images = uploadedImages;
       updates.image = uploadedImages[0];
     } else if (shouldRemoveImage) {
       await destroyPostImages(existingPost);
       updates.image = { url: '', publicId: '' };
       updates.images = [];
+      updates.coverImages = [];
     }
 
     const updatedPost = await Post.findByIdAndUpdate(

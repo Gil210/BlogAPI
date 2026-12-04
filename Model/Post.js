@@ -30,7 +30,18 @@ const postSchema = new mongoose.Schema(
         url: { type: String, default: '' },
         publicId: { type: String, default: '' },
       }],
+      default: [],
+    },
+    coverImages: {
+      type: [{
+        url: { type: String, default: '' },
+        publicId: { type: String, default: '' },
+      }],
       default: function () {
+        if (this.images?.length) {
+          return this.images;
+        }
+
         return this.image?.publicId || this.image?.url ? [this.image] : [];
       },
     },

@@ -1,6 +1,10 @@
 const cloudinary = require('../Config/cloudinary');
 
 const getPostImages = (post) => {
+  if (post.coverImages?.length) {
+    return post.coverImages;
+  }
+
   if (post.images?.length) {
     return post.images;
   }

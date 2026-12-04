@@ -46,17 +46,24 @@ const {
  *                 type: string
  *                 description: Optional author display name
  *                 example: Ada Author
- *               image:
- *                 type: string
- *                 format: binary
- *                 description: Optional single-image upload (legacy field; images is preferred)
+ *               coverImages:
+ *                 type: array
+ *                 maxItems: 10
+ *                 items:
+ *                   type: string
+ *                   format: binary
+ *                 description: Optional cover images; upload up to 10 files using the same field name
  *               images:
  *                 type: array
  *                 maxItems: 10
  *                 items:
  *                   type: string
  *                   format: binary
- *                 description: Optional post images; up to 10 files
+ *                 description: Alias for coverImages
+ *               image:
+ *                 type: string
+ *                 format: binary
+ *                 description: Legacy single-image field
  *     responses:
  *       201:
  *         description: Post created successfully
@@ -119,17 +126,24 @@ router.route('/')
  *               removeImage:
  *                 type: boolean
  *                 description: Set to true to remove existing image without uploading a new one
- *               image:
- *                 type: string
- *                 format: binary
- *                 description: Optional single-image upload (legacy field; images is preferred)
+ *               coverImages:
+ *                 type: array
+ *                 maxItems: 10
+ *                 items:
+ *                   type: string
+ *                   format: binary
+ *                 description: Upload up to 10 cover images, replacing all existing cover images
  *               images:
  *                 type: array
  *                 maxItems: 10
  *                 items:
  *                   type: string
  *                   format: binary
- *                 description: Upload up to 10 images, replacing all existing post images
+ *                 description: Alias for coverImages
+ *               image:
+ *                 type: string
+ *                 format: binary
+ *                 description: Legacy single-image field
  *     responses:
  *       200:
  *         description: Post updated
